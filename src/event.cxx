@@ -38,7 +38,7 @@ inline double geometric_mean(double a, double b) {
 
 // dilue-dilute regime
 inline double dilute_dilute(double a, double b) {
-  return a*b;
+  return std::pow(a*b, 3./4.);
 }
 
 }  // unnamed namespace
