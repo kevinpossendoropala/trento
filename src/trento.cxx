@@ -106,7 +106,12 @@ int main(int argc, char* argv[]) {
 
     // PC: Added option to specify type of output so that a sparse array type can be printed
     ("sparse-output,S", po::bool_switch(),
-     "print output files in sparse array format");
+     "print output files in sparse array format")
+  
+    // PC: Added option to allow for both HDF5 and text output
+   ("output-format", 
+     po::value<std::string>()->value_name("STRING")->default_value("Default", "Default"),
+     "print output files in both HDF5 and text format using value \"HDF5andText\"");
 
   OptDesc phys_opts{"physical options"};
   phys_opts.add_options()
