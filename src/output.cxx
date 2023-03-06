@@ -236,7 +236,7 @@ Output::Output(const VarMap& var_map) {
   }
 
   // Possibly write to text or HDF5 files.
-  if (var_map.count("output")) {
+  if (var_map.count("output") || var_map["output-format"] == "HDF5andText") {
     const auto& output_path = var_map["output"].as<fs::path>();
     if (hdf5::filename_is_hdf5(output_path)) {
 #ifdef TRENTO_HDF5
@@ -247,7 +247,9 @@ Output::Output(const VarMap& var_map) {
 #else
       throw std::runtime_error{"HDF5 output was not compiled"};
 #endif  // TRENTO_HDF5
-    } else {
+    }
+	  
+   if (!var_map.count("output") || var_map["output-format"] == "HDF5andText") {
       // Text files are all written into a single directory.  Require the
       // directory to be initially empty to avoid accidental overwriting and/or
       // spewing files into an already-used location.  If the directory does not
