@@ -255,10 +255,10 @@ Output::Output(const VarMap& var_map) {
       // spewing files into an already-used location.  If the directory does not
       // exist, create it.
       if (fs::exists(output_path)) {
-        if (!fs::is_empty(output_path)) {
-          throw std::runtime_error{"output directory '" + output_path.string() +
-                                   "' must be empty"};
-        }
+ //       if (!fs::is_empty(output_path)) {
+//          throw std::runtime_error{"output directory '" + output_path.string() +
+//                                   "' must be empty"};
+//        }
       } else {
         fs::create_directories(output_path);
       }
