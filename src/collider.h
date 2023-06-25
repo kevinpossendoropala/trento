@@ -62,6 +62,10 @@ class Collider {
 
   /// Minimum and maximum impact parameter.
   const double bmin_, bmax_;
+    
+    
+  /// Minimum and maximum centrality;
+  const double centralitymin_, centralitymax_;
 
   /// Parameterizes the degree of asymmetry between the two projectiles.  Used
   /// to apportion the total impact parameter to each projectile so that the

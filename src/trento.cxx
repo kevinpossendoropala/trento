@@ -187,6 +187,12 @@ int main(int argc, char* argv[]) {
     ("b-max",
      po::value<double>()->value_name("FLOAT")->default_value(-1., "auto"),
      "maximum impact parameter [fm]")
+    ("centrality-min",
+     po::value<double>()->value_name("FLOAT")->default_value(0., "0"),
+     "minimum centrality")
+    ("centrality-max",
+     po::value<double>()->value_name("FLOAT")->default_value(-1., "auto"),
+     "maximum centrality [fm]")
     ("random-seed",
      po::value<int64_t>()->value_name("INT")->default_value(-1, "auto"),
      "random seed");
