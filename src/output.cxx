@@ -239,7 +239,7 @@ Output::Output(const VarMap& var_map) {
   if (var_map.count("output")) {
     
     std::string temp_path;
-    if (var_map["output-format"].as<bool>() && !var_map["output"].as<std::string>().contains(".h"))
+    if (var_map["output-format"].as<bool>() && var_map["output"].as<std::string>().find(".h") == std::string::npos)
     {	temp_path = var_map["output"].as<std::string>() + ".hdf5";	}
     else
     {	temp_path = var_map["output"].as<std::string>();	}
@@ -256,7 +256,7 @@ Output::Output(const VarMap& var_map) {
 #endif  // TRENTO_HDF5
     }
 	  
-   if (!var_map["output"].as<std::string>().contains(".h")) {
+   if (var_map["output"].as<std::string>().find(".h") == std::string::npos) {
 
       const auto& output_path_text = var_map["output"].as<fs::path>();
       // Text files are all written into a single directory.  Require the
