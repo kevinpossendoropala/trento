@@ -238,6 +238,9 @@ Output::Output(const VarMap& var_map) {
   // Possibly write to text or HDF5 files.
   if (var_map.count("output")) {
     std::cout << "test 1" << std::endl;
+	   std::cout << var_map["output"].as<std::string>() << std::endl;
+	   std::cout << var_map["output"].as<std::string>().find(".h") << std::endl;
+	  
     std::string temp_path;
     if (var_map["output-format"].as<bool>() && var_map["output"].as<std::string>().find(".h") == std::string::npos)
     {	temp_path = var_map["output"].as<std::string>() + ".hdf5";	}
