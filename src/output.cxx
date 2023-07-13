@@ -240,7 +240,7 @@ Output::Output(const VarMap& var_map) {
   if (var_map.count("output")) {
     std::cout << "test 1" << std::endl;
 	   std::cout << var_map["output"].as<fs::path>().string() << std::endl;
-	   std::cout << contains(var_map["output"].as<fs::path>().string(), ".h") << std::endl;
+	   std::cout << algorithm::contains(var_map["output"].as<fs::path>().string(), ".h") << std::endl;
 	   std::cout << var_map["output-format"].as<bool>() << std::endl;
     std::string temp_path;
     if (var_map["output-format"].as<bool>() && var_map["output"].as<fs::path>().string().find(".h") == std::string::npos)
