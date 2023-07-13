@@ -248,8 +248,9 @@ Output::Output(const VarMap& var_map) {
     else
     {	temp_path = var_map["output"].as<fs::path>().string();	}
     const auto& output_path_hdf5 = fs::path(temp_path);
-    std::cout << "test 2" << std::endl;
+    
     if (hdf5::filename_is_hdf5(output_path_hdf5)) {
+	    std::cout << "test 2" << std::endl;
 #ifdef TRENTO_HDF5
       if (fs::exists(output_path_hdf5) && !fs::is_empty(output_path_hdf5))
         throw std::runtime_error{"file '" + output_path_hdf5.string() +
@@ -259,7 +260,7 @@ Output::Output(const VarMap& var_map) {
       throw std::runtime_error{"HDF5 output was not compiled"};
 #endif  // TRENTO_HDF5
     }
-	  std::cout << "test 3" << std::endl;
+	  
    if (boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h")) {
 
       const auto& output_path_text = var_map["output"].as<fs::path>();
@@ -289,6 +290,7 @@ Output::Output(const VarMap& var_map) {
       }
       else
       {
+	      std::cout << "test 3" << std::endl;
           writers_.emplace_back(
             [output_path_text, width, header](int num, double impact_param,
               int ncoll, const Event& event) 
