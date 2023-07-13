@@ -243,7 +243,7 @@ Output::Output(const VarMap& var_map) {
 	   std::cout << boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h") << std::endl;
 	   std::cout << var_map["output-format"].as<bool>() << std::endl;
     std::string temp_path;
-    if (var_map["output-format"].as<bool>() && boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h"))
+    if (var_map["output-format"].as<bool>() && !boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h"))
     {	temp_path = var_map["output"].as<fs::path>().string() + ".hdf5";	}
     else
     {	temp_path = var_map["output"].as<fs::path>().string();	}
@@ -261,7 +261,7 @@ Output::Output(const VarMap& var_map) {
 #endif  // TRENTO_HDF5
     }
 	  
-   if (boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h")) {
+   if (!boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h")) {
 
       const auto& output_path_text = var_map["output"].as<fs::path>();
       // Text files are all written into a single directory.  Require the
