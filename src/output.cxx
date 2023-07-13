@@ -238,17 +238,17 @@ Output::Output(const VarMap& var_map) {
 
   // Possibly write to text or HDF5 files.
   if (var_map.count("output")) {
-//    std::cout << "test 1" << std::endl;
-//	   std::cout << var_map["output"].as<fs::path>().string() << std::endl;
-//	   std::cout << boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h") << std::endl;
-//	   std::cout << var_map["output-format"].as<bool>() << std::endl;
+    std::cout << "test 1" << std::endl;
+	   std::cout << var_map["output"].as<fs::path>().string() << std::endl;
+	   std::cout << boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h") << std::endl;
+	   std::cout << var_map["output-format"].as<bool>() << std::endl;
     std::string temp_path;
     if (var_map["output-format"].as<bool>() && boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h"))
-    {	temp_path = var_map["output"].as<std::string>() + ".hdf5";	}
+    {	temp_path = var_map["output"].as<fs::path>().string() + ".hdf5";	}
     else
-    {	temp_path = var_map["output"].as<std::string>();	}
+    {	temp_path = var_map["output"].as<fs::path>().string();	}
     const auto& output_path_hdf5 = fs::path(temp_path);
-//    std::cout << "test 2" << std::endl;
+    std::cout << "test 2" << std::endl;
     if (hdf5::filename_is_hdf5(output_path_hdf5)) {
 #ifdef TRENTO_HDF5
       if (fs::exists(output_path_hdf5) && !fs::is_empty(output_path_hdf5))
@@ -259,7 +259,7 @@ Output::Output(const VarMap& var_map) {
       throw std::runtime_error{"HDF5 output was not compiled"};
 #endif  // TRENTO_HDF5
     }
-//	  std::cout << "test 3" << std::endl;
+	  std::cout << "test 3" << std::endl;
    if (boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h")) {
 
       const auto& output_path_text = var_map["output"].as<fs::path>();
