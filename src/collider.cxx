@@ -80,6 +80,7 @@ Collider::Collider(const VarMap& var_map)
       bmax_(determine_bmax(var_map, *nucleusA_, *nucleusB_, nucleon_common_)),
       centralitymin_(var_map["centrality-min"].as<double>()),
       centralitymax_(var_map["centrality-max"].as<double>()),
+      norm_(var_map["normalization"].as<double>()),
       asymmetry_(determine_asym(*nucleusA_, *nucleusB_)),
       event_(var_map),
       output_(var_map) {
@@ -95,30 +96,35 @@ Collider::~Collider() = default;
 
 void Collider::run_events() {
     //Look up centrality - entropy dictionary
-    
     double entropy_read;
     double centrality_read;
     double drop;
     double entropy_min_final;
     double entropy_max_final;
     bool finishCheck = false;
-if (centralitymax_ != -1){    
- FILE *finput = fopen("/projects/jnorhos/nyao/trento-uiuc/src/trentoPbPb5020mul.dat","r");
+
+    if (centralitymax_ != -1){    
+        // This should be read from the input parameters, definitely not static!!!
+        FILE *finput = fopen("/projects/jnorhos/nyao/trento-uiuc/src/trentoPbPb5020mul.dat","r");
     
-    while(!finishCheck)
-    {
-        fscanf(finput,"%lf\t%lf\t%lf\t%lf\n",&centrality_read,&drop,&entropy_read,&drop);
-    if(centralitymin_ == centrality_read) entropy_max_final = entropy_read;
-        if(centralitymax_ == centrality_read)
-        {entropy_min_final = entropy_read;
-            finishCheck = true;
+        while(!finishCheck){
+            // Read in centrality-entropy dictionary
+            // Consider improving this method
+            fscanf(finput,"%lf\t%lf\t%lf\t%lf\n",&centrality_read,&drop,&entropy_read,&drop);
+            if(centralitymin_ == centrality_read){
+                entropy_max_final = entropy_read*norm_;
+            }
+            if(centralitymax_ == centrality_read){
+                entropy_min_final = entropy_read*norm_;
+                finishCheck = true;
+            }
         }
+
+        cout << "Minimum entropy: " << entropy_min_final << "Maximum entropy: " <<entropy_max_final << endl;
     }
-    cout <<"check finished"<<endl;
-    cout <<"entropy min " <<entropy_min_final <<" entropy max "<<entropy_max_final<<endl;
-    }
-  // The main event loop.
-  for (int n = 0; n < nevents_; ++n) {
+
+    // The main event loop.
+    for (int n = 0; n < nevents_; ++n) {
     // Sampling the impact parameter also implicitly prepares the nuclei for
     // event computation, i.e. by sampling nucleon positions and participants.
     auto collision_attr = sample_collision();
@@ -128,18 +134,19 @@ if (centralitymax_ != -1){
     // Pass the prepared nuclei to the Event.  It computes the entropy profile
     // (thickness grid) and other event observables.
     event_.compute(*nucleusA_, *nucleusB_, nucleon_common_);
-    //if event is within the specified centrality range, output the events
-if (centralitymax_ != -1){    
-if(event_.multiplicity() > entropy_min_final && event_.multiplicity() < entropy_max_final)
-    {
-    // Write event data.
-    cout << event_.multiplicity() <<endl;
-    output_(n, b, ncoll, event_);
-    }
-    else n--;
+
+    // If event is within the specified centrality range, output the events
+    // Only execute if centrality was specified. Run min-bias otherwise.
+    if (centralitymax_ != -1){    
+        if(event_.multiplicity() > entropy_min_final && event_.multiplicity() < entropy_max_final){
+            output_(n, b, ncoll, event_);
+        }
+        else n--;
 	} 
- else { output_(n, b, ncoll, event_); }
- }
+
+    // Default output
+    else { output_(n, b, ncoll, event_); }
+    }
 }
 
 std::tuple<double, int> Collider::sample_collision() {

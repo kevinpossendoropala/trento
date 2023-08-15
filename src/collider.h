@@ -67,6 +67,8 @@ class Collider {
   /// Minimum and maximum centrality;
   const double centralitymin_, centralitymax_;
 
+  const double norm_;
+
   /// Parameterizes the degree of asymmetry between the two projectiles.  Used
   /// to apportion the total impact parameter to each projectile so that the
   /// resulting overlap is approximately centered.  Given the two nuclear radii
