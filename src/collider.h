@@ -11,6 +11,8 @@
 #include "event.h"
 #include "nucleon.h"
 #include "output.h"
+#include <string>
+#include <boost/filesystem.hpp>
 
 namespace trento {
 
@@ -54,6 +56,9 @@ class Collider {
   /// The nucleon profile instance.
   NucleonCommon nucleon_common_;
 
+    //centrality-entropy dictionary
+  const fs::path entropy_dict_path;
+    
   /// Number of events to run.
   const int nevents_;
 

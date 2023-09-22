@@ -1,0 +1,35 @@
+# The set of languages for which implicit dependencies are needed:
+set(CMAKE_DEPENDS_LANGUAGES
+  "CXX"
+  )
+# The set of files for implicit dependencies of each language:
+set(CMAKE_DEPENDS_CHECK_CXX
+  "/projects/jnorhos/nyao/trento-uiuc/test/catch.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/catch.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/test_collider.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/test_collider.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/test_event.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/test_event.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/test_fast_exp.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/test_fast_exp.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/test_nucleon.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/test_nucleon.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/test_nucleus.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/test_nucleus.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/test_output.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/test_output.cxx.o"
+  "/projects/jnorhos/nyao/trento-uiuc/test/util.cxx" "/projects/jnorhos/nyao/trento-uiuc/build/test/CMakeFiles/test-trento.dir/util.cxx.o"
+  )
+set(CMAKE_CXX_COMPILER_ID "GNU")
+
+# Preprocessor definitions for this target.
+set(CMAKE_TARGET_DEFINITIONS_CXX
+  "TRENTO_HDF5"
+  )
+
+# The include file search paths:
+set(CMAKE_CXX_TARGET_INCLUDE_PATH
+  "/projects/jnorhos/local/include"
+  "/projects/jnorhos/local/lib"
+  )
+
+# Targets to which this target links.
+set(CMAKE_TARGET_LINKED_INFO_FILES
+  "/projects/jnorhos/nyao/trento-uiuc/build/src/CMakeFiles/libtrento.dir/DependInfo.cmake"
+  )
+
+# Fortran module output directory.
+set(CMAKE_Fortran_TARGET_MODULE_DIR "")

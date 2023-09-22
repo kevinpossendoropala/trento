@@ -1,0 +1,4 @@
+# Hashes of file build rules.
+a4b20aaffab1d7a654d5ea87a8f3d781 ../test/catch.hpp
+33c4d3b7eba78f3482ca731b481f6e60 test/CMakeFiles/catch
+79b53214f11dfbd4f864ebd9b8dfbee4 test/CMakeFiles/sanitizer

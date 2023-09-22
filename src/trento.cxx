@@ -92,6 +92,11 @@ int main(int argc, char* argv[]) {
     // ("default-config", "print a config file with default settings and exit")
     ("config-file,c", po::value<VecPath>()->value_name("FILE"),
      "configuration file\n(can be passed multiple times)");
+    
+    OptDesc input_opts{"output options"};
+    input_opts.add_options()
+      ("entropy-dict-dir,o", po::value<fs::path>()->value_name("PATH"),
+       "centrality to entropy dictionary directory");
 
   OptDesc output_opts{"output options"};
   output_opts.add_options()
@@ -188,7 +193,7 @@ int main(int argc, char* argv[]) {
      po::value<double>()->value_name("FLOAT")->default_value(-1., "auto"),
      "maximum impact parameter [fm]")
     ("centrality-min",
-     po::value<double>()->value_name("FLOAT")->default_value(0., "0"),
+     po::value<double>()->value_name("FLOAT")->default_value(-1, "0"),
      "minimum centrality")
     ("centrality-max",
      po::value<double>()->value_name("FLOAT")->default_value(-1., "auto"),
@@ -211,6 +216,7 @@ int main(int argc, char* argv[]) {
   OptDesc usage_opts{};
   usage_opts
     .add(general_opts)
+    .add(input_opts)
     .add(output_opts)
     .add(phys_opts)
     .add(grid_opts);
@@ -265,6 +271,7 @@ int main(int argc, char* argv[]) {
       OptDesc config_file_opts{};
       config_file_opts
         .add(main_opts)
+        .add(input_opts)
         .add(output_opts)
         .add(phys_opts)
         .add(grid_opts);
@@ -299,6 +306,14 @@ int main(int argc, char* argv[]) {
     // Cannot fit nucleon width using single constituent if different sizes.
     if ((constituent_width < nucleon_width) && constituent_number == 1)
       throw po::error{"cannot fit nucleon width using single constituent if different sizes"};
+      
+      //if centrality is specified, ignore impact parameters
+      double cen_min = var_map["centrality-min"].as<double>();
+      if(cen_min >= 0.)
+      {
+          var_map.at("b-min").value()=0.;
+          var_map.at("b-max").value()=-1.;
+      }
 
     // Save all the final values into var_map.
     // Exceptions may occur here.

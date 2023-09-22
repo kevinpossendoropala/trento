@@ -74,6 +74,7 @@ Collider::Collider(const VarMap& var_map)
     : nucleusA_(create_nucleus(var_map, 0)),
       nucleusB_(create_nucleus(var_map, 1)),
       nucleon_common_(var_map),
+      entropy_dict_path(var_map["entropy-dict-dir"].as<fs::path>()),
       nevents_(var_map["number-events"].as<int>()),
       calc_ncoll_(var_map["ncoll"].as<bool>()),
       bmin_(var_map["b-min"].as<double>()),
@@ -85,58 +86,92 @@ Collider::Collider(const VarMap& var_map)
       output_(var_map) {
   // Constructor body begins here.
   // Set random seed if requested.
+          
   auto seed = var_map["random-seed"].as<int64_t>();
   if (seed > 0)
     random::engine.seed(static_cast<random::Engine::result_type>(seed));
+  
+  cout<<bmin_<<" "<<bmax_<<endl;
 }
 
 // See header for explanation.
 Collider::~Collider() = default;
 
 void Collider::run_events() {
-    
+    cout<<" run events "<<endl;
     //Look up centrality - entropy dictionary
-    FILE *finput = fopen("/projects/jnorhos/nyao/trento-uiuc/src/trentoPbPb5020mul.dat","r");
-    double entropy_read;
-    double centrality_read;
-    double drop;
-    double entropy_min_final;
-    double entropy_max_final;
-    bool finishCheck = false;
-    while(!finishCheck)
+    if(centralitymin_ < 0. && centralitymax_ < 0.)
     {
-        fscanf(finput,"%lf\t%lf\t%lf\t%lf\n",&centrality_read,&drop,&entropy_read,&drop);
-        if(centralitymin_ == centrality_read) entropy_max_final = entropy_read;
-        if(centralitymax_ == centrality_read)
-        {entropy_min_final = entropy_read;
-            finishCheck = true;
+        // The main event loop.
+        for (int n = 0; n < nevents_; ++n) {
+          // Sampling the impact parameter also implicitly prepares the nuclei for
+          // event computation, i.e. by sampling nucleon positions and participants.
+          auto collision_attr = sample_collision();
+          double b = std::get<0>(collision_attr);
+          int ncoll = std::get<1>(collision_attr);
+
+          // Pass the prepared nuclei to the Event.  It computes the entropy profile
+          // (thickness grid) and other event observables.
+          event_.compute(*nucleusA_, *nucleusB_, nucleon_common_);
+          
+         
+          // Write event data.
+          cout << event_.multiplicity() <<endl;
+          output_(n, b, ncoll, event_);
+        }
+    
+    }
+    else{
+        cout<<entropy_dict_path.string().c_str()<<endl;
+        FILE *finput = fopen(entropy_dict_path.string().c_str(),"r");
+        
+        double entropy_read1,entropy_read2;
+        double centrality_read1,centrality_read2;
+        double entropy_min_final;
+        double entropy_max_final;
+        bool finishCheck = false;
+        while(!finishCheck)
+        {
+            fscanf(finput,"%lf\t%lf\t%lf\t%lf\n",&centrality_read1,&centrality_read2,&entropy_read1,&entropy_read2);
+            if(centralitymin_ == centrality_read1) entropy_max_final = entropy_read1;
+            else if (centralitymin_ == centrality_read2) entropy_max_final = entropy_read2;
+            
+            if(centralitymax_ == centrality_read1)
+            {entropy_min_final = entropy_read1;
+                finishCheck = true;
+            }
+            else if(centralitymax_ == centrality_read2)
+            {entropy_min_final = entropy_read2;
+                finishCheck = true;
+            }
+        }
+        cout <<"check finished"<<endl;
+        cout <<"entropy min " <<entropy_min_final <<" entropy max "<<entropy_max_final<<endl;
+        
+        
+        // The main event loop.
+        for (int n = 0; n < nevents_; ++n)
+        {
+            // Sampling the impact parameter also implicitly prepares the nuclei for
+            // event computation, i.e. by sampling nucleon positions and participants.
+            auto collision_attr = sample_collision();
+            double b = std::get<0>(collision_attr);
+            int ncoll = std::get<1>(collision_attr);
+            
+            // Pass the prepared nuclei to the Event.  It computes the entropy profile
+            // (thickness grid) and other event observables.
+            event_.compute(*nucleusA_, *nucleusB_, nucleon_common_);
+            
+            //if event is within the specified centrality range, output the events
+            if(event_.multiplicity() > entropy_min_final && event_.multiplicity() < entropy_max_final)
+            {
+                // Write event data.
+                cout << event_.multiplicity() <<endl;
+                output_(n, b, ncoll, event_);
+            }
+            else n--;
         }
     }
-    cout <<"check finished"<<endl;
-    cout <<"entropy min " <<entropy_min_final <<" entropy max "<<entropy_max_final<<endl;
-    
-    
-  // The main event loop.
-  for (int n = 0; n < nevents_; ++n) {
-    // Sampling the impact parameter also implicitly prepares the nuclei for
-    // event computation, i.e. by sampling nucleon positions and participants.
-    auto collision_attr = sample_collision();
-    double b = std::get<0>(collision_attr);
-    int ncoll = std::get<1>(collision_attr);
-
-    // Pass the prepared nuclei to the Event.  It computes the entropy profile
-    // (thickness grid) and other event observables.
-    event_.compute(*nucleusA_, *nucleusB_, nucleon_common_);
-    
-    //if event is within the specified centrality range, output the events
-    if(event_.multiplicity() > entropy_min_final && event_.multiplicity() < entropy_max_final)
-    {
-    // Write event data.
-    cout << event_.multiplicity() <<endl;
-    output_(n, b, ncoll, event_);
-    }
-    else n--;
-  }
 }
 
 std::tuple<double, int> Collider::sample_collision() {
