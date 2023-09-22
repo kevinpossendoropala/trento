@@ -93,7 +93,7 @@ int main(int argc, char* argv[]) {
     ("config-file,c", po::value<VecPath>()->value_name("FILE"),
      "configuration file\n(can be passed multiple times)");
     
-    OptDesc input_opts{"output options"};
+    OptDesc input_opts{"input options"};
     input_opts.add_options()
       ("entropy-dict-dir,o", po::value<fs::path>()->value_name("PATH"),
        "centrality to entropy dictionary directory");
@@ -318,6 +318,7 @@ int main(int argc, char* argv[]) {
     // Save all the final values into var_map.
     // Exceptions may occur here.
     po::notify(var_map);
+
     // Go!
     Collider collider{var_map};
     collider.run_events();
