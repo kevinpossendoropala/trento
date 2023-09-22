@@ -318,7 +318,6 @@ int main(int argc, char* argv[]) {
     // Save all the final values into var_map.
     // Exceptions may occur here.
     po::notify(var_map);
-
     // Go!
     Collider collider{var_map};
     collider.run_events();
