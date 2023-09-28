@@ -308,7 +308,7 @@ int main(int argc, char* argv[]) {
       throw po::error{"cannot fit nucleon width using single constituent if different sizes"};
       
       //if centrality is specified, ignore impact parameters
-      double cen_min = var_map["centrality-min"].as<double>();
+    double cen_min = var_map["centrality-min"].as<double>();
       if(cen_min >= 0.)
       {
           var_map.at("b-min").value()=0.;

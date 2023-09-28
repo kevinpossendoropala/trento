@@ -81,6 +81,7 @@ Collider::Collider(const VarMap& var_map)
       bmax_(determine_bmax(var_map, *nucleusA_, *nucleusB_, nucleon_common_)),
       centralitymin_(var_map["centrality-min"].as<double>()),
       centralitymax_(var_map["centrality-max"].as<double>()),
+      norm_(var_map["normalization"].as<double>()),
       asymmetry_(determine_asym(*nucleusA_, *nucleusB_)),
       event_(var_map),
       output_(var_map) {
@@ -133,19 +134,19 @@ void Collider::run_events() {
         while(!finishCheck)
         {
             fscanf(finput,"%lf\t%lf\t%lf\t%lf\n",&centrality_read1,&centrality_read2,&entropy_read1,&entropy_read2);
-            if(centralitymin_ == centrality_read1) entropy_max_final = entropy_read1;
-            else if (centralitymin_ == centrality_read2) entropy_max_final = entropy_read2;
+            if(centralitymin_ == centrality_read1) entropy_max_final = entropy_read1*norm_;
+            else if (centralitymin_ == centrality_read2) entropy_max_final = entropy_read2*norm_;
             
             if(centralitymax_ == centrality_read1)
-            {entropy_min_final = entropy_read1;
+            {entropy_min_final = entropy_read1*norm_;
                 finishCheck = true;
             }
             else if(centralitymax_ == centrality_read2)
-            {entropy_min_final = entropy_read2;
+            {entropy_min_final = entropy_read2*norm_;
                 finishCheck = true;
             }
         }
-        cout <<"check finished"<<endl;
+       // cout <<"check finished"<<endl;
         cout <<"entropy min " <<entropy_min_final <<" entropy max "<<entropy_max_final<<endl;
         
         
