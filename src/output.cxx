@@ -9,6 +9,7 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <array>
 
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>

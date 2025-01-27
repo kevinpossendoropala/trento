@@ -8,6 +8,7 @@
 #include <limits>
 #include <random>
 #include <vector>
+#include <memory>
 
 #include <boost/math/constants/constants.hpp>
 #include <boost/math/special_functions/erf.hpp>
