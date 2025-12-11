@@ -81,8 +81,10 @@ Collider::Collider(const VarMap& var_map)
   // Constructor body begins here.
   // Set random seed if requested.
   auto seed = var_map["random-seed"].as<int64_t>();
-  if (seed > 0)
+  if (seed > 0){
     random::engine.seed(static_cast<random::Engine::result_type>(seed));
+    random::engine2.seed(static_cast<random::Engine2::result_type>(seed));
+  }
 }
 
 // See header for explanation.

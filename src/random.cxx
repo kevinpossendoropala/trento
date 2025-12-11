@@ -9,7 +9,7 @@ namespace trento { namespace random {
 
 // Seed random number generator from hardware device.
 Engine engine{std::random_device{}()};
-
+Engine2 engine2{std::random_device{}()};
 DistributionWrapper::DistributionWrapper(std::string dist, double k) {
   if (dist == "Gamma") {
     // unit mean; see nucleon.cxx: gamma_param_unit_mean

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 #include <boost/program_options/variables_map.hpp>
 
@@ -36,14 +37,7 @@ inline double geometric_mean(double a, double b) {
   return std::sqrt(a*b);
 }
 
-// dilue-dilute regime
-inline double dilute_dilute(double a, double b) {
-  return std::pow(a*b, 3./4.);
-}
-
 }  // unnamed namespace
-
-
 
 // Determine the grid parameters like so:
 //   1. Read and set step size from the configuration.
@@ -64,40 +58,24 @@ Event::Event(const VarMap& var_map)
   // configuration.  The possibilities are defined above.  See the header for
   // more information.
   auto p = var_map["reduced-thickness"].as<double>();
-  F_ = var_map["reduced-thickness-form"].as<std::string>();
 
-  if (F_ == "Default") {
-    if (std::fabs(p) < TINY) {
-      compute_reduced_thickness_ = [this]() {
-        compute_reduced_thickness(geometric_mean);
-      };
-    } else if (p > 0.) {
-      compute_reduced_thickness_ = [this, p]() {
-        compute_reduced_thickness(
-          [p](double a, double b) { return positive_pmean(p, a, b); });
-      };
-    } else {
-      compute_reduced_thickness_ = [this, p]() {
-        compute_reduced_thickness(
-          [p](double a, double b) { return negative_pmean(p, a, b); });
-      };
-    }
+  if (std::fabs(p) < TINY) {
+    compute_reduced_thickness_ = [this]() {
+      compute_reduced_thickness(geometric_mean);
+    };
+  } else if (p > 0.) {
+    compute_reduced_thickness_ = [this, p]() {
+      compute_reduced_thickness(
+        [p](double a, double b) { return positive_pmean(p, a, b); });
+    };
+  } else {
+    compute_reduced_thickness_ = [this, p]() {
+      compute_reduced_thickness(
+        [p](double a, double b) { return negative_pmean(p, a, b); });
+    };
   }
-  else if (F_ == "Linear") {
-     compute_reduced_thickness_ = [this, p]() {
-        compute_reduced_thickness(
-          [p](double a, double b) { return dilute_dilute(a, b); });
-      }; 
-  }
-  else if (F_ == "GluonSpectrum") {
-      p_ = p;
-      compute_reduced_thickness_ = [this, p]() {
-        compute_reduced_thickness(
-          [p, this](double a, double b) { return gluon_spectrum(a, b); });
-      };
-  }
-
 }
+
 void Event::compute(const Nucleus& nucleusA, const Nucleus& nucleusB,
                     const NucleonCommon& nucleon_common) {
   // Reset npart; compute_nuclear_thickness() increments it.
@@ -167,14 +145,14 @@ void Event::compute_reduced_thickness(GenMean gen_mean) {
   double sum = 0.;
   double ixcm = 0.;
   double iycm = 0.;
+  double sum_ent = 0.;
 
   for (int iy = 0; iy < nsteps_; ++iy) {
     for (int ix = 0; ix < nsteps_; ++ix) {
-      auto t = (F_ == "GluonSpectrum") 
-               ? norm_ * gen_mean(ix, iy) 
-               : norm_ * gen_mean(TA_[iy][ix], TB_[iy][ix]);
+      auto t = norm_ * gen_mean(TA_[iy][ix], TB_[iy][ix]);
       TR_[iy][ix] = t;
       sum += t;
+      sum_ent += std::pow(t,0.75);
       // Center of mass grid indices.
       // No need to multiply by dxy since it would be canceled later.
       ixcm += t * static_cast<double>(ix);
@@ -183,63 +161,10 @@ void Event::compute_reduced_thickness(GenMean gen_mean) {
   }
 
   multiplicity_ = dxy_ * dxy_ * sum;
+  entropy_ = dxy_ * dxy_ * sum_ent;
   ixcm_ = ixcm / sum;
   iycm_ = iycm / sum;
 }
-
-// PC: Alternate Reduced Thickness calculation based on CGC dilute-dense approximation
-double Event::gluon_spectrum(int i1, int j1) {
-  
-  double E = 0;
-  double N_c = 3; // # of quark colors
-  double k_1 = 1, k_2 = 1; // thickness coeffecients
-  double p = sqrt(5/2); // p^+
-  double coeff = pow(N_c, 2)*p/(2*pow(M_PI, 3)); // (N_c^2*p)/(2*3.141592653589793238463^3)
-  double cutoff = 1/5; // 1/Lambda (cutoff distance from source point)
-  //double d = cutoff / dxy_;
-  double d = 10;
-  
-  if (p_ == 628) {
-    double mu = k_1*TA_[i1][j1];
-    E = coeff*pow(mu, 2)*log(d);
-    return E;
-  }
-
-  if (p_ == 624) { 
-    E = TA_[i1][j1]*TB_[i1][j1]; 
-    return E;
-  }
-
-  for (int i2 = i1 - d; i2 <= i1 + d; i2++) {
-    for (int j2 = j1 - d; j2 <= j1 + d; j2++) {
-      if (i2 < 0 || j2 < 0) { continue; }
-
-      if (p_ == 625) { k_2 = 0.0001; }
-      
-      double mu = k_1*TA_[i2][j2];
-      double Q_s = (p_ == 627)
-                   ? k_2*TB_[i1][j1]
-                   : k_2*TB_[static_cast<int>(i1 + i2)/2][static_cast<int>(j1 + j2)/2];
-      double diff1_2 = pow(i1 - i2, 2) + pow(j1 - j2, 2);
-
-      if (i1 == i2 && j1 == j2) {
-        E += coeff*1/2*pow(mu, 2) * pow(Q_s, 2); // calculation at reduced point where otherwise would be zero
-      }
-      else{
-        if (p_ == 623) {
-          E += coeff*(pow(mu, 2))*(1 - exp(-1/2*pow(Q_s, 2))); 
-        }
-   	E += coeff*(pow(mu, 2)/diff1_2)*(1 - exp(-1/2*diff1_2*pow(Q_s, 2)));
-      }
-    }
-  }
-
-  if (std::to_string(E) == "-nan")
-    return 0.0;
-  else
-    return E;
-}
-
 
 void Event::compute_observables() {
   // Compute eccentricity.
@@ -321,10 +246,20 @@ void Event::compute_observables() {
     }
   }
 
-  eccentricity_[2] = e2.finish();
-  eccentricity_[3] = e3.finish();
-  eccentricity_[4] = e4.finish();
-  eccentricity_[5] = e5.finish();
+  //eccentricity_[2] = e2.finish();
+  //eccentricity_[3] = e3.finish();
+  //eccentricity_[4] = e4.finish();
+  //eccentricity_[5] = e5.finish();
+
+  eccentricity_[2] = e2.re/std::fmax(e2.wt, TINY);
+  eccentricity_[3] = e2.im/std::fmax(e2.wt, TINY);
+  eccentricity_[4] = e3.re/std::fmax(e3.wt, TINY);
+  eccentricity_[5] = e3.im/std::fmax(e3.wt, TINY);
+  eccentricity_[6] = e4.re/std::fmax(e4.wt, TINY);
+  eccentricity_[7] = e4.im/std::fmax(e4.wt, TINY);
+  eccentricity_[8] = e5.re/std::fmax(e5.wt, TINY);
+  eccentricity_[9] = e5.im/std::fmax(e5.wt, TINY);
+
 }
 
 }  // namespace trento

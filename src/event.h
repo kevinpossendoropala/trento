@@ -66,6 +66,9 @@ class Event {
   /// \endrst
   const double& multiplicity() const
   { return multiplicity_; }
+  
+  const double& entropy() const
+  { return entropy_; }
 
   /// \rst
   /// Eccentricity harmonics `\varepsilon_n` for *n* = 2--5.
@@ -120,7 +123,7 @@ double gluon_spectrum(int i1, int j1);
   /// single "virtual" function call per event.
   std::function<void()> compute_reduced_thickness_;
 
-    /// Compute observables that require a second pass over the reduced thickness grid.
+  /// Compute observables that require a second pass over the reduced thickness grid.
   void compute_observables();
 
   /// Normalization factor.
@@ -137,6 +140,7 @@ double gluon_spectrum(int i1, int j1);
 
   /// Multiplicity (total entropy).
   double multiplicity_;
+  double entropy_;
 
   /// Eccentricity harmonics.
   std::map<int, double> eccentricity_;

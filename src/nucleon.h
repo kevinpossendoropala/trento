@@ -142,6 +142,9 @@ class NucleonCommon {
   /// contribution. Controlled by the fluctuation parameter.
   mutable random::DistributionWrapper participant_fluctuation_dist_;
 
+  mutable std::gamma_distribution<double> participant_fluctuation_dist_2;
+  // These two need an option, our uses the first, Joao uses the second 
+
   /// Gaussian distribution for sampling constituent positions.
   mutable std::normal_distribution<double> constituent_position_dist_;
 
@@ -302,10 +305,13 @@ inline void NucleonCommon::sample_constituent_positions(NucleonData& nucleon) co
 
     constituent.x = xloc;
     constituent.y = yloc;
-    constituent.fluctuation = participant_fluctuation_dist_(random::engine);
+    constituent.fluctuation = participant_fluctuation_dist_(random::engine2);
 
     xcom += xloc;
     ycom += yloc;
+
+    //std::cout<<"Gamma fluctuation = "<<constituent.fluctuation<<std::endl;
+
   }
 
   xcom /= constituent_number_;
