@@ -242,14 +242,14 @@ inline double NucleonCommon::thickness(
 
 inline bool NucleonCommon::participate(NucleonData& A, NucleonData& B) const {
   // If both nucleons are already participants, there's nothing to do.
-  if (A.is_participant() && B.is_participant() && !calc_ncoll_)
-    return true;
+  /* if (A.is_participant() && B.is_participant() && !calc_ncoll_)
+    return true; */
 
   auto distance_sq = sqr(A.x() - B.x()) + sqr(A.y() - B.y());
 
   // Check if nucleons are out of range.
-  if (distance_sq > max_impact_sq_)
-    return false;
+  /* if (distance_sq > max_impact_sq_)
+    return false; */
 
   sample_constituent_positions(A);
   sample_constituent_positions(B);
@@ -258,10 +258,7 @@ inline bool NucleonCommon::participate(NucleonData& A, NucleonData& B) const {
   for (const auto& qA : A.constituents_) {
     for (const auto& qB : B.constituents_) {
       auto distance_sq = sqr(qA.x - qB.x) + sqr(qA.y - qB.y);
-      if (constituent_number_ > 1 || nucleon_width_probability_ == 0)
-      { overlap += std::exp(-.25*distance_sq/constituent_width_sq_); }
-      else
-      { overlap += std::exp(-.25*distance_sq/(nucleon_width_probability_*nucleon_width_probability_)); }
+      overlap += std::exp(-.25*distance_sq/constituent_width_sq_);
     }
   }
 
