@@ -6,6 +6,8 @@
 #define COLLIDER_H
 
 #include <memory>
+#include <utility>
+#include <vector>
 
 #include "fwd_decl.h"
 #include "event.h"
@@ -58,7 +60,10 @@ class Collider {
 
     //centrality-entropy dictionary
   const fs::path entropy_dict_path;
-    
+
+  /// Output directory path (for writing ncoll list files).
+  const fs::path output_path_;
+
   /// Number of events to run.
   const int nevents_;
 
@@ -96,6 +101,10 @@ class Collider {
 
   /// The output instance.
   Output output_;
+
+  /// Transverse midpoints (x, y) of each binary collision in the current event.
+  /// Populated by sample_collision() when calc_ncoll_ is true; cleared each event.
+  std::vector<std::pair<double, double>> collision_points_;
 };
 
 }  // namespace trento

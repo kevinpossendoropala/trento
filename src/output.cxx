@@ -95,9 +95,9 @@ void write_sparse_file(const fs::path& output_dir, int width, int num,
   // Pad the filename with zeros.
   std::ostringstream padded_fname{};
 
-  if (profile == "TA") {padded_fname << "TA" << num << ".dat";}
-  else if (profile == "TB") {padded_fname << "TB" << num << ".dat";}
-  else {padded_fname << "ic" << num << ".dat";}
+  if (profile == "TA")   {padded_fname << "TA"    << num << ".dat";}
+  else if (profile == "TB")   {padded_fname << "TB"    << num << ".dat";}
+  else                        {padded_fname << "ic"    << num << ".dat";}
 
   fs::ofstream ofs{output_dir / padded_fname.str()};
 
@@ -125,9 +125,9 @@ void write_sparse_file(const fs::path& output_dir, int width, int num,
  //              : event.reduced_thickness_grid();
 
   for (const auto& row :
-               (profile == "TA") ? event.TA_thickness_grid()
-               : (profile == "TB") ? event.TB_thickness_grid()
-               : event.reduced_thickness_grid()){
+               (profile == "TA")  ? event.TA_thickness_grid()
+             : (profile == "TB")  ? event.TB_thickness_grid()
+             :                      event.reduced_thickness_grid()){
     auto&& iter = row.begin();
     // Write all row elements except the last with a space delimiter afterwards.
     do {
@@ -279,7 +279,7 @@ Output::Output(const VarMap& var_map) {
       {
           writers_.emplace_back(
             [output_path, width, header](int num, double impact_param,
-              int ncoll, const Event& event) 
+              int ncoll, const Event& event)
           {
           write_sparse_file(output_path, width, num,
               impact_param, ncoll, event, "TA", header);

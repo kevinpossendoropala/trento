@@ -15,6 +15,8 @@
 
 #include <iostream>
 #include <fstream>
+#include <sstream>
+#include <iomanip>
 
 using namespace std;
 
@@ -74,7 +76,8 @@ Collider::Collider(const VarMap& var_map)
     : nucleusA_(create_nucleus(var_map, 0)),
       nucleusB_(create_nucleus(var_map, 1)),
       nucleon_common_(var_map),
-      entropy_dict_path(var_map["entropy-dict-dir"].as<fs::path>()),
+      entropy_dict_path(var_map.count("entropy-dict-dir") ? var_map["entropy-dict-dir"].as<fs::path>() : fs::path{}),
+      output_path_(var_map.count("output") ? var_map["output"].as<fs::path>() : fs::path{}),
       nevents_(var_map["number-events"].as<int>()),
       calc_ncoll_(var_map["ncoll"].as<bool>()),
       bmin_(var_map["b-min"].as<double>()),
@@ -100,6 +103,21 @@ Collider::~Collider() = default;
 
 void Collider::run_events() {
     cout<<" run events "<<endl;
+
+    // Helper to write the explicit binary-collision position list.
+    // File format: one "x y" line per binary collision (midpoint of each pair).
+    // Named ncoll_list{n}.dat in the output directory.
+    auto write_ncoll_list = [this](int n) {
+      if (!calc_ncoll_ || collision_points_.empty()) return;
+      std::ostringstream fname;
+      fname << "ncoll_list" << n << ".dat";
+      fs::path fpath = output_path_ / fname.str();
+      std::ofstream ofs(fpath.string());
+      ofs << std::setprecision(10);
+      for (const auto& pt : collision_points_)
+        ofs << pt.first << " " << pt.second << "\n";
+    };
+
     //Look up centrality - entropy dictionary
     if(centralitymin_ < 0. && centralitymax_ < 0.)
     {
@@ -114,18 +132,19 @@ void Collider::run_events() {
           // Pass the prepared nuclei to the Event.  It computes the entropy profile
           // (thickness grid) and other event observables.
           event_.compute(*nucleusA_, *nucleusB_, nucleon_common_);
-          
-         
+
+
           // Write event data.
           cout << event_.multiplicity() <<endl;
           output_(n, b, ncoll, event_);
+          write_ncoll_list(n);
         }
-    
+
     }
     else{
         cout<<entropy_dict_path.string().c_str()<<endl;
         FILE *finput = fopen(entropy_dict_path.string().c_str(),"r");
-        
+
         double entropy_read1,entropy_read2;
         double centrality_read1,centrality_read2;
         double entropy_min_final;
@@ -136,7 +155,7 @@ void Collider::run_events() {
             fscanf(finput,"%lf\t%lf\t%lf\t%lf\n",&centrality_read1,&centrality_read2,&entropy_read1,&entropy_read2);
             if(centralitymin_ == centrality_read1) entropy_max_final = entropy_read1*norm_;
             else if (centralitymin_ == centrality_read2) entropy_max_final = entropy_read2*norm_;
-            
+
             if(centralitymax_ == centrality_read1)
             {entropy_min_final = entropy_read1*norm_;
                 finishCheck = true;
@@ -148,8 +167,8 @@ void Collider::run_events() {
         }
        // cout <<"check finished"<<endl;
         cout <<"entropy min " <<entropy_min_final <<" entropy max "<<entropy_max_final<<endl;
-        
-        
+
+
         // The main event loop.
         for (int n = 0; n < nevents_; ++n)
         {
@@ -158,17 +177,18 @@ void Collider::run_events() {
             auto collision_attr = sample_collision();
             double b = std::get<0>(collision_attr);
             int ncoll = std::get<1>(collision_attr);
-            
+
             // Pass the prepared nuclei to the Event.  It computes the entropy profile
             // (thickness grid) and other event observables.
             event_.compute(*nucleusA_, *nucleusB_, nucleon_common_);
-            
+
             //if event is within the specified centrality range, output the events
             if(event_.multiplicity() > entropy_min_final && event_.multiplicity() < entropy_max_final)
             {
                 // Write event data.
                 cout << event_.multiplicity() <<endl;
                 output_(n, b, ncoll, event_);
+                write_ncoll_list(n);
             }
             else n--;
         }
@@ -180,6 +200,7 @@ std::tuple<double, int> Collider::sample_collision() {
   // participates.  The bool 'collision' keeps track -- it is effectively a
   // logical OR over all possible participant pairs.
   // Returns the sampled impact parameter b, and binary collision number ncoll.
+  collision_points_.clear();
   double b;
   int ncoll = 0;
   bool collision = false;
@@ -196,7 +217,13 @@ std::tuple<double, int> Collider::sample_collision() {
     for (auto&& A : *nucleusA_) {
       for (auto&& B : *nucleusB_) {
         auto new_collision = nucleon_common_.participate(A, B);
-        if (new_collision && calc_ncoll_) ++ncoll;
+        if (new_collision && calc_ncoll_) {
+          ++ncoll;
+          // Record midpoint of this binary collision for the explicit list.
+          collision_points_.emplace_back(
+              0.5*(A.x() + B.x()),
+              0.5*(A.y() + B.y()));
+        }
         collision = new_collision || collision;
       }
     }
