@@ -14,6 +14,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>
 #include <boost/program_options/variables_map.hpp>
+#include <boost/algorithm/string.hpp>
 
 #include "event.h"
 #include "hdf5_utils.h"
@@ -237,55 +238,64 @@ Output::Output(const VarMap& var_map) {
   }
 
   // Possibly write to text or HDF5 files.
-  if (var_map.count("output") || var_map["output-format"].as<bool>()) {
-    const auto& output_path = var_map["output"].as<fs::path>();
-    if (hdf5::filename_is_hdf5(output_path)) {
+  if (var_map.count("output")) {
+
+    std::string temp_path;
+    if (var_map["output-format"].as<bool>() && !boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h"))
+    {	temp_path = var_map["output"].as<fs::path>().string() + ".hdf5";	}
+    else
+    {	temp_path = var_map["output"].as<fs::path>().string();	}
+    const auto& output_path_hdf5 = fs::path(temp_path);
+    
+    if (hdf5::filename_is_hdf5(output_path_hdf5)) {
 #ifdef TRENTO_HDF5
-      if (fs::exists(output_path) && !fs::is_empty(output_path))
-        throw std::runtime_error{"file '" + output_path.string() +
+      if (fs::exists(output_path_hdf5) && !fs::is_empty(output_path_hdf5))
+        throw std::runtime_error{"file '" + output_path_hdf5.string() +
                                  "' exists, will not overwrite"};
-      writers_.emplace_back(HDF5Writer{output_path});
+      writers_.emplace_back(HDF5Writer{output_path_hdf5});
 #else
       throw std::runtime_error{"HDF5 output was not compiled"};
 #endif  // TRENTO_HDF5
     }
 	  
-   if (!var_map.count("output") || var_map["output-format"].as<bool>()) {
+   if (!boost::algorithm::contains(var_map["output"].as<fs::path>().string(), ".h")) {
+
+      const auto& output_path_text = var_map["output"].as<fs::path>();
       // Text files are all written into a single directory.  Require the
       // directory to be initially empty to avoid accidental overwriting and/or
       // spewing files into an already-used location.  If the directory does not
       // exist, create it.
-      if (fs::exists(output_path)) {
+      if (fs::exists(output_path_text)) {
  //       if (!fs::is_empty(output_path)) {
 //          throw std::runtime_error{"output directory '" + output_path.string() +
 //                                   "' must be empty"};
 //        }
       } else {
-        fs::create_directories(output_path);
+        fs::create_directories(output_path_text);
       }
       auto header = !var_map["no-header"].as<bool>();
  
       if (!var_map["sparse-output"].as<bool>())
       {
           writers_.emplace_back(
-            [output_path, width, header](int num, double impact_param,
+            [output_path_text, width, header](int num, double impact_param,
               int ncoll, const Event& event) 
           {
-          write_text_file(output_path, width, num,
+          write_text_file(output_path_text, width, num,
               impact_param, ncoll, event, header);
           });
       }
       else
       {
           writers_.emplace_back(
-            [output_path, width, header](int num, double impact_param,
+            [output_path_text, width, header](int num, double impact_param,
               int ncoll, const Event& event)
           {
-          write_sparse_file(output_path, width, num,
+          write_sparse_file(output_path_text, width, num,
               impact_param, ncoll, event, "TA", header);
-          write_sparse_file(output_path, width, num,
+          write_sparse_file(output_path_text, width, num,
               impact_param, ncoll, event, "TB", header);
-          write_sparse_file(output_path, width, num,
+          write_sparse_file(output_path_text, width, num,
               impact_param, ncoll, event, "TR", header);
           });
       }
