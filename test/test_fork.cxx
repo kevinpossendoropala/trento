@@ -127,7 +127,6 @@ TEST_CASE( "sparse output" ) {
     {"number-events", 10},
     {"no-header", false},
     {"output", temp.path},
-    {"output-format", true},
     {"sparse-output", true},
   })};
   output(7, 4., 0, event);
@@ -181,25 +180,46 @@ TEST_CASE( "sparse output" ) {
   }
 }
 
-TEST_CASE( "output-format writes text files" ) {
-  // --output DIR --output-format: one block-grid file per event, as upstream's
-  // --output DIR did.
+TEST_CASE( "output-format adds an HDF5 file to the text files" ) {
+  // --output DIR --output-format: the block-grid text file of each event in DIR,
+  // as with --output DIR alone, and the events in DIR.hdf5 too.
   auto var_map = event_var_map();
   Event event{var_map};
   NucleonCommon nc{var_map};
   pbpb_event(event, nc, 3.);
 
   temporary_path temp{};
+  const auto dir = temp.path / "events";
+  fs::create_directories(temp.path);  // DIR.hdf5 is created in DIR's parent
+#ifdef TRENTO_HDF5
   Output output{make_var_map({
     {"quiet", true},
     {"number-events", 5},
     {"no-header", true},
-    {"output", temp.path},
+    {"output", dir},
     {"output-format", true},
   })};
   output(2, 3., 0, event);
+  CHECK( fs::exists(temp.path / "events.hdf5") );
+#else
+  // Without HDF5 the option is refused.
+  CHECK_THROWS_AS( Output(make_var_map({
+    {"quiet", true},
+    {"number-events", 5},
+    {"no-header", true},
+    {"output", dir},
+    {"output-format", true},
+  })), std::runtime_error );
+  Output output{make_var_map({
+    {"quiet", true},
+    {"number-events", 5},
+    {"no-header", true},
+    {"output", dir},
+  })};
+  output(2, 3., 0, event);
+#endif
 
-  auto rows = read_rows(temp.path / "2.dat");
+  auto rows = read_rows(dir / "2.dat");
   REQUIRE( static_cast<int>(rows.size()) == event.nsteps_ );
   const auto& grid = event.reduced_thickness_grid();
   bool all_correct = true;
@@ -225,7 +245,6 @@ TEST_CASE( "binary collision list of p+p" ) {
       {"grid-max", 3.},
       {"grid-step", 0.2},
       {"output", temp.path},
-      {"output-format", true},
     })};
     collider.run_events();
   }
@@ -251,7 +270,6 @@ TEST_CASE( "binary collision list of Pb+Pb" ) {
       {"number-events", N},
       {"ncoll", true},
       {"output", temp.path},
-      {"output-format", true},
     })};
     collider.run_events();
     lines = event_lines(capture.stream.str());

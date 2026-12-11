@@ -63,34 +63,6 @@ struct scoped_env {
 
 }  // unnamed namespace
 
-TEST_CASE( "text files are written with output alone", "[known_issue]" ) {
-  // Upstream: --output DIR writes one text file per event. In this fork nothing is
-  // written unless --output-format is also given (Output::Output); the run ends
-  // normally, so the events are lost without a message.
-  auto var_map = event_var_map();
-  Event event{var_map};
-  NucleonCommon nc{var_map};
-  auto nucleusA = Nucleus::create("Pb");
-  auto nucleusB = Nucleus::create("Pb");
-  nucleusA->sample_nucleons(1.);
-  nucleusB->sample_nucleons(-1.);
-  for (auto&& A : *nucleusA)
-    for (auto&& B : *nucleusB)
-      nc.participate(A, B);
-  event.compute(*nucleusA, *nucleusB, nc);
-
-  temporary_path temp{};
-  Output output{make_var_map({
-    {"quiet", true},
-    {"no-header", false},
-    {"number-events", 50},
-    {"output", temp.path},
-  })};
-  output(3, 2., 0, event);
-
-  CHECK( fs::exists(temp.path/"03.dat") );
-}
-
 TEST_CASE( "a non-empty output directory is refused", "[known_issue]" ) {
   // Upstream refuses to write into a directory that is not empty, to avoid mixing
   // or overwriting events; this fork commented the check out (Output::Output).
@@ -103,7 +75,6 @@ TEST_CASE( "a non-empty output directory is refused", "[known_issue]" ) {
     {"no-header", false},
     {"number-events", 1},
     {"output", temp.path},
-    {"output-format", true},
   })), std::runtime_error );
 }
 

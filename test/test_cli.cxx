@@ -92,7 +92,7 @@ TEST_CASE( "the same seed gives the same events" ) {
 
 TEST_CASE( "text output on the command line" ) {
   temporary_path temp{};
-  auto r = run(temp.path, "Au Au 3 --random-seed 4 --output events --output-format -q");
+  auto r = run(temp.path, "Au Au 3 --random-seed 4 --output events -q");
   REQUIRE( r.status == 0 );
   for (const auto* name : {"0.dat", "1.dat", "2.dat"}) {
     INFO( name );
@@ -100,7 +100,7 @@ TEST_CASE( "text output on the command line" ) {
     CHECK( text.substr(0, 9) == "# event " + std::string{name}.substr(0, 1) );
   }
 
-  auto h = run(temp.path, "Au Au 1 --random-seed 4 --output plain --output-format --no-header -q");
+  auto h = run(temp.path, "Au Au 1 --random-seed 4 --output plain --no-header -q");
   REQUIRE( h.status == 0 );
   auto text = slurp(temp.path / "plain" / "0.dat");
   REQUIRE( !text.empty() );
@@ -109,7 +109,7 @@ TEST_CASE( "text output on the command line" ) {
 
 TEST_CASE( "sparse output on the command line" ) {
   temporary_path temp{};
-  auto r = run(temp.path, "Pb Pb 2 --random-seed 5 --output events --output-format -S -q");
+  auto r = run(temp.path, "Pb Pb 2 --random-seed 5 --output events -S -q");
   REQUIRE( r.status == 0 );
   for (auto n : {0, 1})
     for (const auto* kind : {"TA", "TB", "ic"}) {
@@ -123,7 +123,7 @@ TEST_CASE( "binary collisions on the command line" ) {
   // The event line gains an ncoll column, and ncoll_list<n>.dat has one line per
   // binary collision.
   temporary_path temp{};
-  auto r = run(temp.path, "p Pb 4 --random-seed 6 --ncoll --output events --output-format");
+  auto r = run(temp.path, "p Pb 4 --random-seed 6 --ncoll --output events");
   REQUIRE( r.status == 0 );
   auto lines = event_lines(r.out);
   REQUIRE( lines.size() == 4 );
@@ -207,7 +207,7 @@ TEST_CASE( "o is the short form of output", "[known_issue]" ) {
   // Upstream: -o is --output. This fork also gave -o to --entropy-dict-dir, so
   // "-o DIR" stops with "option '-o' is ambiguous".
   temporary_path temp{};
-  auto r = run(temp.path, "p p 1 --random-seed 2 -o events --output-format -q");
+  auto r = run(temp.path, "p p 1 --random-seed 2 -o events -q");
   CHECK( r.status == 0 );
   CHECK( fs::exists(temp.path / "events" / "0.dat") );
 }
@@ -248,8 +248,19 @@ TEST_CASE( "collision lists stay out of the working directory", "[known_issue]" 
   CHECK( !fs::exists(temp.path / "ncoll_list0.dat") );
 }
 
+TEST_CASE( "an output directory with .h in its name gets the events", "[known_issue]" ) {
+  // Output::Output takes any output path that contains ".h" for an HDF5 file name
+  // and skips the text files; "out.hires" has no HDF5 extension either, so nothing
+  // is written and the run ends normally.
+  temporary_path temp{};
+  auto r = run(temp.path, "p p 1 --random-seed 2 --output out.hires -q");
+  REQUIRE( r.status == 0 );
+  CHECK( fs::exists(temp.path / "out.hires" / "0.dat") );
+}
+
 TEST_CASE( "output-format without output names the missing option", "[known_issue]" ) {
-  // Today: "boost::bad_any_cast: failed conversion using boost::any_cast".
+  // Today nothing is written and the run ends normally (before main was merged:
+  // "boost::bad_any_cast: failed conversion using boost::any_cast").
   temporary_path temp{};
   auto r = run(temp.path, "p p 1 --output-format");
   CHECK( refused(r) );

@@ -105,14 +105,11 @@ TEST_CASE( "output" ) {
   SECTION( "text and stdout" ) {
     // configure for writing text files to a random temporary path
     temporary_path temp{};
-    // In this fork text files are written only with output-format; without it,
-    // see the known issue "text files are written with output alone".
     auto output_var_map = make_var_map({
       {"quiet", false},
       {"no-header", false},
       {"number-events", 50},
-      {"output", temp.path},
-      {"output-format", true}
+      {"output", temp.path}
     });
     Output output{output_var_map};
 

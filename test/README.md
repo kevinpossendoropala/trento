@@ -37,15 +37,16 @@ Inherited from upstream TRENTo (Duke), repaired for this fork:
 
 The repairs: `util.cxx` gives the options this fork added their command-line defaults;
 the collider tests read only the event lines of the standard output (the fork prints more);
-the text-file test sets `output-format`, which the fork requires; and the grid comparison
-of that test now requires every element to match (upstream combined them with `||`). The
-upstream assertions the fork breaks are kept as known issues, below.
+and the grid comparison of the text-file test now requires every element to match (upstream
+combined them with `||`). The upstream assertions the fork breaks are kept as known issues,
+below.
 
 Added for this fork, `test_fork.cxx` (exact, or at the round-off of the printed numbers):
 - `-S` sparse files: `TA<n>.dat`, `TB<n>.dat`, `ic<n>.dat`, a header line
   `event step multiplicity xmin ymin`, then `y x value` for every positive cell, at the
   cell's lower corner (the convention ICCING reads);
-- `--output DIR --output-format`: one block-grid text file per event;
+- `--output DIR --output-format`: the text files of `--output DIR`, and the events in
+  `DIR.hdf5` too;
 - `--ncoll` lists: one line per binary collision (p+p: one, at the origin);
 - the `Deformed` species: number of nucleons and radius from `-A -R -a -W --beta2/3/4`;
   the built-in deformed species keep upstream's parameters;
@@ -66,7 +67,6 @@ the main suite or is deleted.
 
 | test | what it shows |
 |---|---|
-| text files are written with output alone | upstream `--output DIR` writes the events; here nothing is written without `--output-format`, and the run ends normally |
 | a non-empty output directory is refused | upstream's check is commented out: events can be mixed with or overwrite earlier ones |
 | quiet prints nothing | `-q` still prints the impact-parameter range, " run events " and every multiplicity |
 | o is the short form of output | `-o` is given to both `--output` and `--entropy-dict-dir`: "option '-o' is ambiguous" |
@@ -77,14 +77,14 @@ the main suite or is deleted.
 | a centrality not in the dictionary is refused | the dictionary is read until both values match exactly; otherwise forever |
 | Deformed without a nucleon number is refused | `-A` defaults to 0, and a nucleus without nucleons never collides: endless loop |
 | collision lists stay out of the working directory | `--ncoll` without `--output` writes `ncoll_list<n>.dat` into the current directory |
-| output-format without output names the missing option | today: "boost::bad_any_cast" |
+| an output directory with .h in its name gets the events | any output path that contains ".h" is taken for an HDF5 file: `--output out.hires` writes nothing, and the run ends normally |
+| output-format without output names the missing option | today nothing is written, and the run ends normally |
 
 Reported without a test (see the pull request): `-F GluonSpectrum` reads past the
 thickness grids (AddressSanitizer: heap-buffer-overflow at `event.cxx:219`) and has
 integer divisions (`sqrt(5/2)`, `1/5`, `1/2`); the three-parameter Fermi acceptance
 `(1 + w r^2/R^2)/(1 + exp((r - R)/a))` exceeds 1 for larger `w` and then biases the
-sampled radii; `-K LogNormal` has mean `exp(k^2/2)`, not 1 (its own comment says so);
-with an HDF5 file name `--output-format` writes the HDF5 file only.
+sampled radii; `-K LogNormal` has mean `exp(k^2/2)`, not 1 (its own comment says so).
 
 ## Physics checks
 

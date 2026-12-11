@@ -296,7 +296,7 @@ def check_reduced_thickness(exe, work, spec, capped):
             exe,
             work / f"p{p}",
             ["Pb", "Pb", events, "--random-seed", spec["seed"], "-p", p, "-n", norm]
-            + ["-k", spec["fluctuation"], "--output", "events", "--output-format", "-S"],
+            + ["-k", spec["fluctuation"], "--output", "events", "-S"],
             work.parent / "xdg",
         )
         ev = event_lines(out)
