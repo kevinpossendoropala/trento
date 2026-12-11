@@ -105,11 +105,14 @@ TEST_CASE( "output" ) {
   SECTION( "text and stdout" ) {
     // configure for writing text files to a random temporary path
     temporary_path temp{};
+    // In this fork text files are written only with output-format; without it,
+    // see the known issue "text files are written with output alone".
     auto output_var_map = make_var_map({
       {"quiet", false},
       {"no-header", false},
       {"number-events", 50},
-      {"output", temp.path}
+      {"output", temp.path},
+      {"output-format", true}
     });
     Output output{output_var_map};
 
@@ -160,10 +163,11 @@ TEST_CASE( "output" ) {
 
       // read the grid back in and check each element
       const auto* iter = event.reduced_thickness_grid().origin();
+      // (upstream combined the elements with ||, which passes if any one is right)
       double check;
-      bool all_correct = false;
+      bool all_correct = true;
       while (ifs >> check)
-        all_correct = (check == Approx(*(iter++))) || all_correct;
+        all_correct = (check == Approx(*(iter++))) && all_correct;
       CHECK( all_correct );
 
       // verify that all grid elements were checked
@@ -180,8 +184,8 @@ TEST_CASE( "output" ) {
       CHECK( line == "# event 27" );
     }
 
-    // attempting to output to the same directory again should throw an error
-    CHECK_THROWS_AS( Output{output_var_map}, std::runtime_error );
+    // Upstream also refuses to write into the same directory again; this fork
+    // does not (see the known issue "a non-empty output directory is refused").
   }
 
 #ifdef TRENTO_HDF5

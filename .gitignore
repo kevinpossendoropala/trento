@@ -1,3 +1,7 @@
 # ignore the following folder
 build/
 bind/
+# test header downloaded by builds before the test suite was repaired
+test/catch.hpp
+__pycache__/
+.ruff_cache/

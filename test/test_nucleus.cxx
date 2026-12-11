@@ -285,7 +285,7 @@ TEST_CASE( "deformed woods-saxon sampling" ) {
   double R = 6., a = .5, beta2 = .3, beta4 = .1;
 
   auto nucleus_sym = WoodsSaxonNucleus{A, R, a};
-  auto nucleus_def = DeformedWoodsSaxonNucleus{A, R, a, beta2, beta4};
+  auto nucleus_def = DeformedWoodsSaxonNucleus{A, R, a, 0., beta2, 0., beta4};
 
   auto mean_ecc2 = [](Nucleus& nucleus) {
     double e2 = 0.;
@@ -316,12 +316,12 @@ TEST_CASE( "nuclear radius" ) {
   constexpr auto radius = R + 3*a;
 
   WoodsSaxonNucleus nucleus{100, R, a};
-  DeformedWoodsSaxonNucleus dummy_def_nucleus{100, R, a, 0., 0.};
+  DeformedWoodsSaxonNucleus dummy_def_nucleus{100, R, a, 0., 0., 0., 0.};
 
   CHECK( nucleus.radius() == Approx(radius) );
   CHECK( dummy_def_nucleus.radius() == Approx(radius) );
 
-  DeformedWoodsSaxonNucleus def_nucleus{100, R, a, .2, .1};
+  DeformedWoodsSaxonNucleus def_nucleus{100, R, a, 0., .2, 0., .1};
   CHECK( def_nucleus.radius() > radius );
 }
 

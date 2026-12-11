@@ -1,0 +1,63 @@
+# Physics checks of TRENTo (test/physics/README.md). Every check runs trento with the
+# options below and compares the output with a closed form or a numerical integral.
+
+checks:
+  pp_impact:
+    kind: pp_impact
+    about: >-
+      Impact parameters of minimum-bias p+p events against their distribution,
+      2 pi b P(b) db with P(b) = 1 - exp(-sigma_p T_nn(b)), sigma_p as cached by trento;
+      and the integral of 2 pi b P(b), which sigma_p is fitted to make equal to sigma_NN.
+    events: 100000
+    seed: 11
+    nucleon_width: 0.5
+    cross_section: 6.4
+    bins: 30
+
+  glauber:
+    kind: glauber
+    about: >-
+      Mean Npart and Ncoll at fixed impact parameter against their expectation for
+      nucleons placed independently by the Woods-Saxon density (no minimum distance):
+      Ncoll = A B integral of T_A p_B, Npart = A integral of T_A [1 - (1 - p_B)^B] + (A<->B),
+      with p_B the probability to meet one given nucleon of B.
+    species: Pb
+    impact_parameters: [0, 6, 10]
+    events: 400
+    seed: 12
+    nucleon_width: 0.5
+    cross_section: 6.4
+
+  reduced_thickness:
+    kind: reduced_thickness
+    about: >-
+      The sparse ic file against norm M_p(TA, TB) of the sparse TA and TB files, cell by
+      cell, for p = 1, 0, -1; and the integral of TA + TB against Npart without
+      fluctuations.
+    p: [1, 0, -1]
+    events: 3
+    seed: 13
+    normalization: 1.7
+    fluctuation: 1.0e+12
+
+  pp_eccentricity:
+    kind: pp_eccentricity
+    about: >-
+      p+p at fixed b without fluctuations: e2 = d^2/(d^2 + 2 w^2), d = b/2, for p = 1;
+      e2 = 0 for p = 0; e3 = 0 for both.
+    impact_parameters: [0.4, 1.0, 1.6]
+    events: 2
+    seed: 14
+    nucleon_width: 0.5
+    fluctuation: 1.0e+12
+    grid_max: 4
+    grid_step: 0.05
+
+  fluctuations:
+    kind: fluctuations
+    about: >-
+      Mean of the nucleon weights for -K Gamma and -K LogNormal, from p+p at b = 0 with
+      p = 1, where the multiplicity is proportional to the mean of the two weights.
+    cases: [[Gamma, 1.0], [Gamma, 0.5], [LogNormal, 0.5], [LogNormal, 1.0]]
+    events: 20000
+    seed: 15

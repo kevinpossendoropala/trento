@@ -46,8 +46,8 @@ TEST_CASE( "collider" ) {
     Collider collider{var_map};
     collider.run_events();
 
-    std::string line;
-    while (std::getline(capture.stream, line)) {
+    // this fork prints more than the event lines
+    for (const auto& line : event_lines(capture.stream.str())) {
       nevent.push_back(0);
       impact.push_back(0);
       npart.push_back(0);
@@ -109,8 +109,8 @@ TEST_CASE( "fixed impact parameter" ) {
     capture_stdout capture;
     collider.run_events();
 
-    std::string line;
-    while (std::getline(capture.stream, line)) {
+    // this fork prints more than the event lines
+    for (const auto& line : event_lines(capture.stream.str())) {
       double x;
       std::istringstream(line) >> x >> x;
       impact.push_back(x);
@@ -153,10 +153,16 @@ const auto seed = static_cast<int64_t>(std::random_device{}());
       capture_stdout capture;
       collider.run_events();
 
-      return capture.stream.str();
+      // The event lines only: this fork also prints each multiplicity, in a format
+      // that depends on what was printed before.
+      std::string events;
+      for (const auto& line : event_lines(capture.stream.str()))
+        events += line + "\n";
+      return events;
     });
 
   // all collider batches are identical
+  CHECK( output.front().size() > 0 );
   CHECK( std::all_of(output.cbegin(), output.cend(),
     [&output](const std::string& s) { return s == output.front(); }) );
 }
@@ -194,8 +200,8 @@ TEST_CASE( "binary collisions" ) {
     Collider collider{var_map};
     collider.run_events();
 
-    std::string line;
-    while (std::getline(capture.stream, line)) {
+    // this fork prints more than the event lines
+    for (const auto& line : event_lines(capture.stream.str())) {
       nevent.push_back(0);
       impact.push_back(0);
       npart.push_back(0);

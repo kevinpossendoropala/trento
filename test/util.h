@@ -7,6 +7,8 @@
 
 #include <iostream>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options/variables_map.hpp>
@@ -16,7 +18,14 @@
 // testing utilities
 
 // Factory function; create a dummy boost::program_options::variables_map.
+// Options this fork added and the arguments leave out get the defaults of the
+// command line (src/trento.cxx), so the upstream tests run unchanged.
 VarMap make_var_map(std::map<std::string, boost::any>&& args);
+
+// The lines of the program's standard output that describe an event: they start
+// with the event number and have at least eight fields. This fork also prints other
+// lines (the impact-parameter range, " run events ", each multiplicity).
+std::vector<std::string> event_lines(const std::string& output);
 
 // redirect stdout to a stringstream and safely restore upon destruction
 struct capture_stdout {

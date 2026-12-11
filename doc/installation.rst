@@ -3,7 +3,7 @@ Installation
 Prerequisites:
 
 - `CMake <http://www.cmake.org>`_ 3.4+
-- A `C++11 compiler <http://en.cppreference.com/w/cpp/compiler_support>`_ (preferably GCC 4.8+ or Clang 3.3+)
+- A `C++17 compiler <http://en.cppreference.com/w/cpp/compiler_support>`_ (tested with GCC 13 and Clang 18)
 - The `Boost <http://www.boost.org>`_ C++ libraries 1.50+, including runtime components  ``filesystem`` and ``program_options``
 - (optional) The `HDF5 <http://www.hdfgroup.org/HDF5>`_ C++ library
 
@@ -32,6 +32,6 @@ This will install the compiled binary to ``~/.local/bin/trento``.
 If you do not want this to happen, run ``make`` instead of ``make install`` and the binary will be left at ``build/src/trento``.
 The remainder of this document assumes ``trento`` is in your ``PATH``.
 
-The code is `continuously tested <https://travis-ci.org/Duke-QCD/trento>`_ on Ubuntu with GCC and Clang.
+The code is tested on Ubuntu with GCC and Clang; ``test/README.md`` says how to run the tests.
 It should run just as well on any Linux distribution or OS X, and probably on Windows.
 Other compilers should work but may require modifying the compiler flags.

@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.4)
 project(trento VERSION 2.0 LANGUAGES CXX)
 
-# require C++11
-set(CMAKE_CXX_STANDARD 11)
+# require C++17 (Boost.Math since 1.82 needs C++14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -165,5 +165,7 @@ string(APPEND CMAKE_CXX_FLAGS_DEBUG " ${CMAKE_REQUIRED_FLAGS} --coverage")
 set(LIBRARY_NAME "lib${PROJECT_NAME}")
 
 add_subdirectory(src)
+# Tests (test/README.md): build target test-trento, then run ctest.
+enable_testing()
 add_subdirectory(test)
 add_subdirectory(doc)
