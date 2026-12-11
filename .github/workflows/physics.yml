@@ -1,0 +1,72 @@
+# Physics checks of TRENTo (test/physics/README.md): impact-parameter distribution of p+p,
+# Npart and Ncoll against a Glauber integral, the reduced thickness cell by cell, p+p
+# eccentricities, and the mean of the nucleon weights. Nightly, by hand, and on pull
+# requests that change the code. Not part of "CI result": a check fails only on a failed
+# run, a missing output, or a quantity outside a tolerance of test/physics/tolerances.yaml
+# (empty for now).
+#
+# Schedules run only on the default branch.
+name: Physics checks
+
+on:
+  schedule:
+    - cron: "10 7 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/**"
+      - "CMakeLists.txt"
+      - "test/physics/**"
+      - ".github/workflows/physics.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: physics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+jobs:
+  physics:
+    name: physics checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CXX: g++-13
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++-13 libboost-filesystem-dev \
+            libboost-program-options-dev libboost-system-dev libhdf5-dev hdf5-helpers \
+            ninja-build python3-numpy python3-scipy python3-yaml
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DNATIVE=OFF
+          cmake --build build --target trento
+
+      - name: Run and compare
+        run: |
+          python3 test/physics/run_check.py --exe build/src/trento --work runs --all \
+            --report "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: physics-results
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            runs/*/result.json
+            runs/xdg/trento/cross_section.cache
